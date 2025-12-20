@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import Login from '../views/Login.vue';
 import Register from '../views/Register.vue';
 import Layout from '../layout/Layout.vue'; // 引入新布局
+import OtherUserProfile from '../views/OtherUserProfile.vue';
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -47,12 +48,19 @@ const routes = [
         component: () => import('../views/DiaryDetail.vue'),
         meta: { title: '日记详情' }
       },
+      {
+        path: 'u/:userId',
+        name: 'OtherUserProfile',
+        component: OtherUserProfile,
+        meta: { title: '用户主页' }
+      },
       { 
         path: 'inbox', 
         name: 'Inbox', 
         component: () => import('../views/Inbox.vue'),
         meta: { title: '消息中心' }
       }
+      
     ]
   }
 ];

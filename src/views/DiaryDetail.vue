@@ -10,7 +10,7 @@
     </div>
     
     <div v-else class="diary-content-card">
-      <div class="author-info">
+      <div class="author-info" @click="router.push(`/app/u/${diary.author?.id}`)" style="cursor: pointer;">
         <span class="avatar-placeholder">{{ diary.author?.username?.slice(0, 1).toUpperCase() }}</span>
         <div class="meta">
           <span class="username">{{ diary.author?.username }}</span>
@@ -55,6 +55,10 @@
               <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
             </div>
             <p class="comment-content">{{ comment.content }}</p>
+
+            <div class="comment-actions" v-if="currentUserId && (currentUserId === comment.userId || detail.editable)">
+               <button @click="handleDeleteComment(comment.id)" class="delete-comment-btn">删除</button>
+            </div>
           </div>
           <p v-if="comments.length === 0" class="no-comments">暂无评论</p>
         </div>
@@ -67,7 +71,8 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getDiaryDetail, deleteDiary } from '../api/diary'; 
-import { getComments, addComment, likeDiary, unlikeDiary } from '../api/commentlike'; 
+import { getComments, addComment, likeDiary, unlikeDiary, deleteComment } from '../api/commentlike'; // [修改] 引入 deleteComment
+import { getMyInfo } from '../api/user'; // [新增] 引入获取用户信息接口
 
 const route = useRoute();
 const router = useRouter();
@@ -79,11 +84,24 @@ const comments = ref([]);
 const loading = ref(true);
 const errorMsg = ref('');
 const newCommentContent = ref('');
+const currentUserId = ref(null); // [新增] 存储当前登录用户ID
 
 const fetchDiaryDetail = async () => {
   loading.value = true;
   errorMsg.value = '';
   try {
+    // [新增] 并在加载日记前先确保拿到当前用户ID，用于判断评论删除权限
+    try {
+      const userRes = await getMyInfo();
+      // 假设结构是 ApiResponse<UserProfileDTO> -> data.user.id
+      // 如果 request.js 返回 data: userRes 就是 { user: {...}, exp: ... }
+      if (userRes && userRes.user) {
+        currentUserId.value = userRes.user.id;
+      }
+    } catch (e) {
+      console.warn("无法获取用户信息，评论删除功能可能受限");
+    }
+
     const res = await getDiaryDetail(diaryId); 
     diary.value = res.diary;
     detail.value = res; 
@@ -118,9 +136,31 @@ const handleAddComment = async () => {
   try {
     const commentDTO = await addComment(diaryId, newCommentContent.value.trim()); 
     newCommentContent.value = '';
+    // 本地追加评论，注意：后端返回的 commentDTO 最好包含 userId，否则刚发完的评论自己可能无法立即删除(直到刷新)
+    // 临时修补：如果后端DTO没带userId，手动补上当前ID以便立即显示删除按钮
+    if (!commentDTO.userId && currentUserId.value) {
+        commentDTO.userId = currentUserId.value;
+    }
     comments.value.unshift(commentDTO); 
     detail.value.commentCount++; 
-  } catch (e) {}
+  } catch (e) {
+    console.error(e);
+    alert('评论失败');
+  }
+};
+
+// [新增] 删除评论逻辑
+const handleDeleteComment = async (commentId) => {
+  if (!confirm('确定要删除这条评论吗？')) return;
+  
+  try {
+    await deleteComment(commentId);
+    // 删除成功后，从本地列表移除，避免刷新页面
+    comments.value = comments.value.filter(c => c.id !== commentId);
+    detail.value.commentCount--;
+  } catch (e) {
+    alert(e.message || '删除失败');
+  }
 };
 
 const handleLike = async () => {
@@ -168,4 +208,21 @@ onMounted(fetchDiaryDetail);
 .comment-form textarea { margin-bottom: 10px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
 .comment-form button { align-self: flex-end; padding: 8px 20px; background: #2c3e50; color: white; border-radius: 20px; border: none; cursor: pointer; }
 .comment-item { border-bottom: 1px solid #eee; padding: 15px 0; }
+
+/* [新增] 删除按钮样式 */
+.comment-actions {
+  margin-top: 5px;
+  text-align: right;
+}
+.delete-comment-btn {
+  font-size: 12px;
+  color: #ff4d4f;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.delete-comment-btn:hover {
+  text-decoration: underline;
+}
 </style>

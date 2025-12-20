@@ -68,3 +68,30 @@ export function getDiscoveryDiaries(keyword = '', page = 0, size = 10) {
     }
   });
 }
+
+// 新增：获取“我的日记”分页列表 (对接 GET /api/diaries/mine/page)
+export function getMyDiariesPage(page = 0, size = 10) {
+  return request({
+    url: '/api/diaries/mine/page',
+    method: 'get',
+    params: {
+      page: page,
+      size: size,
+      sort: 'createdAt,desc' // 默认按创建时间倒序
+    }
+  });
+}
+
+// [新增] 获取某用户的公开日记分页 (支持搜索)
+export function getUserPublicDiariesPage(userId, page = 0, size = 10, keyword = '') {
+  return request({
+    url: `/api/diaries/${userId}/page`,
+    method: 'get',
+    params: {
+      page,
+      size,
+      sort: 'createdAt,desc',
+      keyword // 传递搜索词
+    }
+  });
+}

@@ -37,12 +37,13 @@ export function addComment(diaryId, content) {
 }
 
 // 5. 删除评论 (你的后端 Controller 中未提供明确的 DELETE 接口，这里使用一个推测路由)
+// ... 保留原有的 import 和其他函数 ...
+
+// [新增/恢复] 删除评论
+// 对应后端的 DELETE /api/diaries/comments/{commentId}
 export function deleteComment(commentId) {
-    // 警告：CommentLikeController.java 中没有明确的 DELETE 接口。
-    // 为了实现需求，我们假设后端有一个 DELETE /api/comments/{commentId} 接口。
-    // 如果运行时报错 404/405，你需要根据后端实际的删除接口进行修改。
-    return request({
-        url: `/api/comments/${commentId}`, 
-        method: 'delete' 
-    });
+  return request({
+    url: `/api/diaries/comments/${commentId}`,
+    method: 'delete'
+  });
 }
