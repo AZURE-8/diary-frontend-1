@@ -1,10 +1,9 @@
-// src/api/user.js
 import request from '../utils/request';
 
 // 获取当前登录用户的信息
 export function getMyInfo() {
   return request({
-    url: '/api/users/me', // 注意： request.js baseURL 若为空，这里最好带上 /api 前缀，或者保持原样如果 baseURL 包含了 /api
+    url: '/api/users/me', 
     method: 'get'
   });
 }
@@ -17,7 +16,7 @@ export function getUserAchievements(userId) {
   });
 }
 
-// [新增] 上传头像接口
+//上传头像接口
 export function uploadUserAvatar(formData) {
   return request({
     url: '/api/users/upload/avatar',
@@ -38,10 +37,25 @@ export function updateProfile(userId, data) {
   });
 }
 
-// [新增] 获取他人公开资料
+//获取他人公开资料
 export function getUserPublicProfile(userId) {
   return request({
     url: `/api/users/${userId}/public-profile`,
     method: 'get'
   });
+}
+
+//获取用户留言板
+export function getUserMessages(userId) {
+  return request.get(`/api/guestbook/${userId}`);
+}
+
+//发布留言
+export function postUserMessage(userId, content) {
+  return request.post(`/api/guestbook/${userId}`, { content });
+}
+
+//删除留言
+export function deleteUserMessage(messageId) {
+  return request.delete(`/api/guestbook/${messageId}`);
 }

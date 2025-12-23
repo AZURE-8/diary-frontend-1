@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-// 根组件逻辑，目前不需要写什么
+
 </script>
 
 <style>

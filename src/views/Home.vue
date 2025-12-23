@@ -73,7 +73,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-// 注意：需确保已经在 api/diary.js 中添加了 getMyDiariesPage
 import { getMyDiariesPage, createDiary, createDiaryWithImage, deleteDiary, updateDiary } from '../api/diary';
 import DiaryEditor from '../components/DiaryEditor.vue';
 
@@ -83,10 +82,10 @@ const loading = ref(false);
 const showModal = ref(false);
 const currentDiary = ref(null);
 
-// ✅ 分页相关状态
+//分页相关状态
 const currentPage = ref(0);
 const hasMore = ref(true);
-const pageSize = 6; // 建议每页6条，方便测试
+const pageSize = 6; //每页6条
 
 const visibilityText = {
   PRIVATE: '私密',
@@ -94,10 +93,7 @@ const visibilityText = {
   SEMI_PRIVATE: '半私密'
 };
 
-/**
- * 获取数据
- * @param {Boolean} isRefresh 是否重置列表（用于初始化、保存、删除后）
- */
+//获取数据
 const fetchDiaries = async (isRefresh = false) => {
   if (loading.value) return;
   
@@ -115,7 +111,7 @@ const fetchDiaries = async (isRefresh = false) => {
     const res = await getMyDiariesPage(currentPage.value, pageSize);
     
     if (res && res.content) {
-      // ✅ 将新数据追加到列表末尾
+      //将新数据追加到列表末尾
       diaries.value = [...diaries.value, ...res.content];
       
       // 判断是否还有下一页
@@ -160,7 +156,7 @@ const handleSave = async (payload) => {
       }
     }
     showModal.value = false;
-    // ✅ 保存成功后，重置并从第一页开始加载
+    //保存成功后，重置并从第一页开始加载
     await fetchDiaries(true);
   } catch (error) {
     console.error("保存失败:", error);
@@ -171,7 +167,7 @@ const handleDelete = async (id) => {
   if (confirm('确定要删除这篇回忆吗？')) {
     try {
       await deleteDiary(id);
-      // ✅ 删除成功后，重置并从第一页开始加载
+      //删除成功后，重置并从第一页开始加载
       await fetchDiaries(true);
     } catch (error) {
       console.error("删除失败:", error);
@@ -198,7 +194,6 @@ onMounted(() => fetchDiaries(true));
 </script>
 
 <style scoped>
-/* 保持原有样式，新增加载更多按钮样式 */
 .home-view { max-width: 1000px; margin: 0 auto; padding-bottom: 40px; }
 .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
 .add-btn { background: #2c3e50; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; }
@@ -224,7 +219,6 @@ onMounted(() => fetchDiaries(true));
 .card-footer button { border: none; background: none; cursor: pointer; font-size: 13px; color: #666; }
 .card-footer .delete-btn { color: #ff4d4f; }
 
-/* ✅ 新增分页样式 */
 .pagination-footer { text-align: center; margin-top: 40px; }
 .load-more-btn { background: #5aa; color: white; border: none; padding: 12px 40px; border-radius: 30px; cursor: pointer; font-size: 14px; transition: 0.3s; }
 .load-more-btn:hover { background: #4a9999; transform: scale(1.05); }

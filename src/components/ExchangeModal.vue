@@ -2,7 +2,7 @@
     <div class="modal-overlay" v-if="visible">
       <div class="modal-content">
         <div class="modal-header">
-          <h3>发起日记交换请求 🤝</h3>
+          <h3>发起日记交换请求</h3>
           <button class="close-btn" @click="close">×</button>
         </div>
         
@@ -62,7 +62,7 @@
   const fetchMyDiaries = async () => {
     try {
       const allDiaries = await getMyDiaries();
-      // 筛选出 SEMI_PRIVATE 的日记供交换
+      // 筛选出半私密的日记供交换
       mySemiPrivateDiaries.value = allDiaries.filter(d => d.visibility === 'SEMI_PRIVATE');
     } catch (e) {
       console.error("加载我的日记失败:", e);
@@ -78,8 +78,6 @@
       await requestExchange(props.targetUserId, selectedDiaryId.value); 
       emit('exchange-sent');
     } catch (e) {
-      // 错误处理已在 request.js 中，这里只需弹出提示
-      // alert(e.message || "发起交换请求失败。");
     } finally {
       loading.value = false;
     }
@@ -95,7 +93,6 @@
   </script>
   
   <style scoped>
-  /* 样式复用自 DiaryEditor.vue，确保文件存在：src/components/ExchangeModal.vue */
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.4);
     display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px);

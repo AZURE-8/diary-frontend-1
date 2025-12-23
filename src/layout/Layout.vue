@@ -33,7 +33,7 @@
     /* 侧边栏宽度 220px */
     padding-left: 220px; 
     min-height: 100vh;
-    background-color: #f4f6f9; /* 与 Home.vue 保持一致的背景色 */
+    background-color: #f4f6f9; 
   }
   
   .main-content-wrapper {

@@ -2,7 +2,7 @@
     <div class="modal-overlay" v-if="visible" @click.self="close">
       <div class="modal-content">
         <div class="modal-header">
-          <h3>{{ isEdit ? '编辑日记' : '书写新篇章' }}</h3>
+          <h3>{{ isEdit ? '编辑日记' : '书写新故事' }}</h3>
           <button class="close-icon" @click="close">×</button>
         </div>
         
@@ -34,9 +34,9 @@
           <div class="visibility-wrapper">
             <span class="label">谁可见：</span>
             <select v-model="form.visibility">
-              <option value="PRIVATE">🔒 仅自己可见</option>
-              <option value="PUBLIC">🌍 公开分享</option>
-              <option value="SEMI_PRIVATE">🤝 半私密 (可交换)</option>
+              <option value="PRIVATE">仅自己可见</option>
+              <option value="PUBLIC">公开分享</option>
+              <option value="SEMI_PRIVATE">半私密 (可交换)</option>
             </select>
           </div>
   
@@ -83,7 +83,7 @@
   
   const isEdit = computed(() => !!props.editData);
   
-  // 核心修复：监听 visible 的变化来重置或回填数据
+  //监听 visible 的变化来重置或回填数据
   watch(() => props.visible, (newVal) => {
     if (newVal) {
       if (props.editData) {

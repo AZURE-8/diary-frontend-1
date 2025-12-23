@@ -1,4 +1,3 @@
-// src/api/diary.js
 import request from '../utils/request';
 
 // 获取“我的日记”列表
@@ -18,12 +17,12 @@ export function createDiary(data) {
   });
 }
 
-// 创建日记 (带图片) - 需要使用 FormData
+// 创建日记 (带图片)
 export function createDiaryWithImage(formData) {
   return request({
     url: '/api/diaries/createWithImage',
     method: 'post',
-    data: formData, // FormData 对象
+    data: formData,
     headers: {
       'Content-Type': 'multipart/form-data'
     }
@@ -47,7 +46,7 @@ export function updateDiary(id, data) {
   });
 }
 
-// 新增：获取日记详情 (匹配 GET /api/diaries/{diaryId}/detail)
+//获取日记详情 (匹配 GET /api/diaries/{diaryId}/detail)
 export function getDiaryDetail(diaryId) {
     return request({
       url: `/api/diaries/${diaryId}/detail`,
@@ -55,13 +54,12 @@ export function getDiaryDetail(diaryId) {
     });
   }
 
-// 获取广场日记：确保 keyword 有默认空值
+// 获取广场日记,同时确保 keyword 有默认空值避免报错
 export function getDiscoveryDiaries(keyword = '', page = 0, size = 10) {
   return request({
     url: '/api/diaries/public/search/page',
     method: 'get',
     params: { 
-      // 强制转换：如果 keyword 是 null/undefined，则传空字符串
       keyword: keyword || '', 
       page: page, 
       size: size 
@@ -69,7 +67,7 @@ export function getDiscoveryDiaries(keyword = '', page = 0, size = 10) {
   });
 }
 
-// 新增：获取“我的日记”分页列表 (对接 GET /api/diaries/mine/page)
+//获取“我的日记”分页列表 (对接 GET /api/diaries/mine/page)
 export function getMyDiariesPage(page = 0, size = 10) {
   return request({
     url: '/api/diaries/mine/page',
@@ -82,7 +80,7 @@ export function getMyDiariesPage(page = 0, size = 10) {
   });
 }
 
-// [新增] 获取某用户的公开日记分页 (支持搜索)
+//获取某用户的公开日记分页 (支持搜索)
 export function getUserPublicDiariesPage(userId, page = 0, size = 10, keyword = '') {
   return request({
     url: `/api/diaries/${userId}/page`,

@@ -11,7 +11,16 @@
     
     <div v-else class="diary-content-card">
       <div class="author-info" @click="router.push(`/app/u/${diary.author?.id}`)" style="cursor: pointer;">
-        <span class="avatar-placeholder">{{ diary.author?.username?.slice(0, 1).toUpperCase() }}</span>
+        <img 
+          v-if="diary.author?.avatarUrl" 
+          :src="getImageUrl(diary.author.avatarUrl)" 
+          class="author-avatar-img" 
+          alt="avatar"
+        />
+        <span v-else class="avatar-placeholder">
+          {{ diary.author?.username?.slice(0, 1).toUpperCase() }}
+        </span>
+
         <div class="meta">
           <span class="username">{{ diary.author?.username }}</span>
           <span class="date">{{ formatDate(diary.createdAt) }}</span>
@@ -34,7 +43,7 @@
         <span class="comment-count">💬 评论 ({{ detail.commentCount }})</span>
         
         <span v-if="detail.editable" class="editable-actions">
-           | <button class="edit-btn">编辑</button>
+           | <button class="edit-btn" @click="openEditModal">编辑</button>
            | <button class="delete-btn" @click="handleDeleteDiary">删除</button>
         </span>
       </div>
@@ -64,15 +73,47 @@
         </div>
       </div>
     </div>
+
+    <div v-if="showEditModal" class="modal-overlay" @click.self="showEditModal = false">
+      <div class="edit-modal">
+        <h3>编辑日记</h3>
+        <div class="form-group">
+          <label>标题</label>
+          <input v-model="editForm.title" type="text" placeholder="给日记起个标题..." />
+        </div>
+        <div class="form-group">
+          <label>内容</label>
+          <textarea v-model="editForm.content" rows="6" placeholder="写下此刻的想法..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>标签 (用逗号分隔)</label>
+          <input v-model="editForm.tags" type="text" placeholder="例如: 心情, 生活, 记录" />
+        </div>
+        <div class="form-group">
+          <label>可见性</label>
+          <select v-model="editForm.visibility">
+            <option value="PUBLIC">公开 (所有人可见)</option>
+            <option value="PRIVATE">私密 (仅自己可见)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" @click="showEditModal = false">取消</button>
+          <button class="btn-save" @click="handleUpdateDiary" :disabled="submitting">
+            {{ submitting ? '保存中...' : '保存修改' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { getDiaryDetail, deleteDiary } from '../api/diary'; 
-import { getComments, addComment, likeDiary, unlikeDiary, deleteComment } from '../api/commentlike'; // [修改] 引入 deleteComment
-import { getMyInfo } from '../api/user'; // [新增] 引入获取用户信息接口
+import { getDiaryDetail, deleteDiary, updateDiary } from '../api/diary'; 
+import { getComments, addComment, likeDiary, unlikeDiary, deleteComment } from '../api/commentlike'; 
+import { getMyInfo } from '../api/user'; 
 
 const route = useRoute();
 const router = useRouter();
@@ -84,22 +125,23 @@ const comments = ref([]);
 const loading = ref(true);
 const errorMsg = ref('');
 const newCommentContent = ref('');
-const currentUserId = ref(null); // [新增] 存储当前登录用户ID
+const currentUserId = ref(null);
+
+const showEditModal = ref(false);
+const submitting = ref(false);
+const editForm = ref({ title: '', content: '', tags: '', visibility: 'PUBLIC' });
 
 const fetchDiaryDetail = async () => {
   loading.value = true;
   errorMsg.value = '';
   try {
-    // [新增] 并在加载日记前先确保拿到当前用户ID，用于判断评论删除权限
     try {
       const userRes = await getMyInfo();
-      // 假设结构是 ApiResponse<UserProfileDTO> -> data.user.id
-      // 如果 request.js 返回 data: userRes 就是 { user: {...}, exp: ... }
       if (userRes && userRes.user) {
         currentUserId.value = userRes.user.id;
       }
     } catch (e) {
-      console.warn("无法获取用户信息，评论删除功能可能受限");
+      console.warn("无法获取用户信息");
     }
 
     const res = await getDiaryDetail(diaryId); 
@@ -107,7 +149,6 @@ const fetchDiaryDetail = async () => {
     detail.value = res; 
     await fetchComments();
   } catch (error) {
-    // 捕获权限不足或其他加载错误
     errorMsg.value = error.message || '加载日记失败';
     diary.value = null; 
   } finally {
@@ -119,8 +160,10 @@ const fetchComments = async () => {
   try { comments.value = await getComments(diaryId); } catch (e) { comments.value = []; }
 };
 
+//图片路径处理
 const getImageUrl = (path) => {
   if (!path) return '';
+  if (path.startsWith('http')) return path; // 兼容完整URL
   const filename = path.split(/[/\\]/).pop();
   return `/uploads/${filename}`;
 };
@@ -136,8 +179,6 @@ const handleAddComment = async () => {
   try {
     const commentDTO = await addComment(diaryId, newCommentContent.value.trim()); 
     newCommentContent.value = '';
-    // 本地追加评论，注意：后端返回的 commentDTO 最好包含 userId，否则刚发完的评论自己可能无法立即删除(直到刷新)
-    // 临时修补：如果后端DTO没带userId，手动补上当前ID以便立即显示删除按钮
     if (!commentDTO.userId && currentUserId.value) {
         commentDTO.userId = currentUserId.value;
     }
@@ -149,13 +190,10 @@ const handleAddComment = async () => {
   }
 };
 
-// [新增] 删除评论逻辑
 const handleDeleteComment = async (commentId) => {
   if (!confirm('确定要删除这条评论吗？')) return;
-  
   try {
     await deleteComment(commentId);
-    // 删除成功后，从本地列表移除，避免刷新页面
     comments.value = comments.value.filter(c => c.id !== commentId);
     detail.value.commentCount--;
   } catch (e) {
@@ -184,16 +222,55 @@ const handleDeleteDiary = async () => {
   }
 }
 
+const openEditModal = () => {
+  if (!diary.value) return;
+  editForm.value = {
+    title: diary.value.title,
+    content: diary.value.content,
+    tags: diary.value.tags ? diary.value.tags.map(t => t.name).join(',') : '',
+    visibility: diary.value.visibility || 'PUBLIC'
+  };
+  showEditModal.value = true;
+};
+
+const handleUpdateDiary = async () => {
+  submitting.value = true;
+  try {
+    const tagsSet = editForm.value.tags
+      ? editForm.value.tags.split(/[,，]/).map(t => t.trim()).filter(t => t)
+      : [];
+      
+    await updateDiary(diaryId, {
+      title: editForm.value.title,
+      content: editForm.value.content,
+      visibility: editForm.value.visibility,
+      tags: tagsSet
+    });
+    
+    alert('修改成功');
+    showEditModal.value = false;
+    await fetchDiaryDetail();
+    
+  } catch (e) {
+    console.error(e);
+    alert('修改失败: ' + (e.message || '未知错误'));
+  } finally {
+    submitting.value = false;
+  }
+};
+
 onMounted(fetchDiaryDetail);
 </script>
 
 <style scoped>
-/* 样式保持不变 */
 .detail-container { max-width: 800px; margin: 0 auto; padding: 20px; }
 .back-btn { background: none; border: none; font-size: 16px; color: #5aa; margin-bottom: 20px; cursor: pointer; }
 .diary-content-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
 .author-info { display: flex; align-items: center; margin-bottom: 30px; }
-.avatar-placeholder { width: 44px; height: 44px; border-radius: 50%; background: #5aa; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; margin-right: 15px; }
+
+.avatar-placeholder { width: 44px; height: 44px; border-radius: 50%; background: #5aa; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; margin-right: 15px; flex-shrink: 0; }
+.author-avatar-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 15px; border: 1px solid #eee; flex-shrink: 0; }
+
 .username { font-weight: 600; color: #2c3e50; }
 .date { font-size: 12px; color: #999; }
 .title { font-size: 28px; margin: 0 0 15px 0; color: #333; }
@@ -203,26 +280,25 @@ onMounted(fetchDiaryDetail);
 .interaction-bar { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
 .like-btn { font-size: 14px; background: none; border: none; cursor: pointer; color: #888; }
 .like-btn.liked { color: #ff4d4f; }
+.edit-btn { background: none; border: none; cursor: pointer; color: #5aa; font-size: 14px; padding: 0 5px; }
+.delete-btn { background: none; border: none; cursor: pointer; color: #ff4d4f; font-size: 14px; padding: 0 5px; }
 .error-state, .loading-state { text-align: center; padding: 60px 20px; background: white; border-radius: 16px; color: #ff4d4f; }
 .comment-form { display: flex; flex-direction: column; margin-top: 20px; }
 .comment-form textarea { margin-bottom: 10px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
 .comment-form button { align-self: flex-end; padding: 8px 20px; background: #2c3e50; color: white; border-radius: 20px; border: none; cursor: pointer; }
 .comment-item { border-bottom: 1px solid #eee; padding: 15px 0; }
+.comment-actions { margin-top: 5px; text-align: right; }
+.delete-comment-btn { font-size: 12px; color: #ff4d4f; background: none; border: none; cursor: pointer; padding: 0; }
+.delete-comment-btn:hover { text-decoration: underline; }
 
-/* [新增] 删除按钮样式 */
-.comment-actions {
-  margin-top: 5px;
-  text-align: right;
-}
-.delete-comment-btn {
-  font-size: 12px;
-  color: #ff4d4f;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-.delete-comment-btn:hover {
-  text-decoration: underline;
-}
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(2px); }
+.edit-modal { background: white; padding: 30px; border-radius: 16px; width: 500px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #666; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; transition: 0.3s; font-family: inherit; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #5aa; outline: none; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.btn-save { background: #2c3e50; color: white; border: none; padding: 8px 25px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+.btn-save:disabled { background: #ccc; }
+.btn-cancel { background: none; border: none; color: #999; cursor: pointer; padding: 8px 15px; }
 </style>

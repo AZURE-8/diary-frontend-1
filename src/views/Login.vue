@@ -41,8 +41,6 @@
     loading.value = true;
     try {
       const data = await login(form);
-      // 后端 AuthController 返回 LoginResponse { token: "..." }
-      // 我们的 request.js 拦截器已经解包了 res.data，所以这里 data 就是 { token: "..." }
       if (data.token) {
         localStorage.setItem('token', data.token); // 存储 Token
         localStorage.setItem('username', form.username); // 存个用户名备用
@@ -57,13 +55,12 @@
   </script>
   
   <style scoped>
-  /* 复用样式可以在 style.css 中定义，这里为了单文件完整性写在 scoped 里 */
   .auth-container {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); /* 清新渐变色 */
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
   }
   
   .auth-card {
@@ -107,7 +104,7 @@
     border-radius: 8px;
     background-color: #f9f9f9;
     transition: all 0.3s;
-    box-sizing: border-box; /* 关键：防止 padding 撑大宽度 */
+    box-sizing: border-box; /* 防止 padding 撑大宽度 */
   }
   
   .form-item input:focus {

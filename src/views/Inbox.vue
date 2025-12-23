@@ -8,7 +8,7 @@
       <div v-if="loading" class="status-msg">正在检索信箱...</div>
       
       <div v-else-if="filteredHistory.length === 0" class="status-msg">
-        这里空空如也，去广场发现新故事吧 ✨
+        这里空空如也，去广场发现新故事吧
       </div>
   
       <div v-else class="exchange-list">
@@ -45,7 +45,7 @@
   
       <div class="modal-overlay" v-if="showAcceptModal">
         <div class="modal-content">
-          <h3>确认交换 🤝</h3>
+          <h3>确认交换</h3>
           <p>选择一篇您的半私密日记作为交换：</p>
           <select v-model="selectedDiaryId" class="diary-select">
             <option value="" disabled>请选择日记...</option>
@@ -138,7 +138,6 @@
   </script>
   
   <style scoped>
-  /* 样式部分保持一致 */
   .inbox-container { max-width: 800px; margin: 0 auto; padding: 20px; }
   .tabs { display: flex; gap: 20px; margin-bottom: 25px; border-bottom: 2px solid #eee; }
   .tabs button { padding: 10px 20px; border: none; background: none; cursor: pointer; color: #999; }

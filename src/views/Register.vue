@@ -57,8 +57,7 @@
   </script>
   
   <style scoped>
-  /* 这里的样式与 Login.vue 完全一致，为了代码简洁我不再重复，
-     实际开发中可以提取 Common CSS 或 Layout 组件 */
+
   .auth-container {
     display: flex;
     justify-content: center;
@@ -75,7 +74,7 @@
     box-shadow: 0 10px 25px rgba(0,0,0,0.05);
     text-align: center;
   }
-  /* ...其他样式同 Login.vue ... */
+
   .form-item { margin-bottom: 20px; text-align: left; }
   .form-item label { display: block; margin-bottom: 8px; font-size: 14px; color: #555; font-weight: 500; }
   .form-item input { width: 100%; padding: 12px; border: 1px solid #eee; border-radius: 8px; background-color: #f9f9f9; transition: all 0.3s; box-sizing: border-box; }

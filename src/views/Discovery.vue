@@ -31,7 +31,7 @@
               👤 {{ diary.author?.username || '神秘作者' }}
             </span>
             <span class="badge" :class="diary.visibility">
-              {{ diary.visibility === 'PUBLIC' ? '🌍 公开' : '🤝 半私密' }}
+              {{ diary.visibility === 'PUBLIC' ? '公开' : '半私密' }}
             </span>
           </div>
           
@@ -49,7 +49,7 @@
           </div>
 
           <p class="card-excerpt">
-            {{ (diary.visibility === 'PUBLIC' || isMyDiary(diary)) ? diary.content : '🔒 内容已锁定，点击发起交换申请' }}
+            {{ (diary.visibility === 'PUBLIC' || isMyDiary(diary)) ? diary.content : '内容已锁定，点击发起交换申请' }}
           </p>
           
           <div class="card-info">
@@ -108,7 +108,7 @@ const handleCardClick = (diary) => {
   }
 };
 
-// ✅ 快速搜索
+//快速搜索
 const quickSearch = (val) => {
   if (!val) return;
   keyword.value = val;
@@ -158,7 +158,6 @@ onMounted(loadData);
 .card-body { padding: 25px; }
 .card-meta { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
 
-/* ✅ 作者名可点击样式 */
 .author { font-size: 14px; color: #5aa; cursor: pointer; transition: color 0.2s; }
 .author:hover { color: #2c3e50; text-decoration: underline; }
 
@@ -168,7 +167,6 @@ onMounted(loadData);
 
 .card-title { margin: 0 0 10px 0; font-size: 20px; color: #2c3e50; }
 
-/* ✅ 标签样式 */
 .card-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tag { 
   font-size: 12px; 

@@ -1,7 +1,6 @@
-// src/api/qna.js
 import request from '../utils/request';
 
-// 获取所有问题列表 (对应 QuestionsController)
+// 获取所有问题列表
 export function getQuestions() {
   return request({
     url: '/api/questions',
@@ -9,16 +8,19 @@ export function getQuestions() {
   });
 }
 
-// 发布问题 (对应 QuestionsController.AskRequest)
-export function askQuestion(content, anonymous = true) {
+//提问
+export function askQuestion(content, anonymous) {
   return request({
     url: '/api/questions/ask',
     method: 'post',
-    data: { content, anonymous }
+    data: {
+      content,
+      anonymous
+    }
   });
 }
 
-// 获取某个问题的回答列表 (对应 AnswersController)
+// 获取某个问题的回答列表
 export function getAnswers(questionId) {
   return request({
     url: `/api/answers/byQuestion/${questionId}`,
@@ -26,7 +28,7 @@ export function getAnswers(questionId) {
   });
 }
 
-// 回答问题 (对应 AnswersController.AnswerRequest)
+// 回答问题 
 export function submitAnswer(questionId, content, anonymous = true) {
   return request({
     url: '/api/answers/answer',

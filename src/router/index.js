@@ -1,8 +1,7 @@
-// src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
 import Login from '../views/Login.vue';
 import Register from '../views/Register.vue';
-import Layout from '../layout/Layout.vue'; // 引入新布局
+import Layout from '../layout/Layout.vue'; 
 import OtherUserProfile from '../views/OtherUserProfile.vue';
 
 const routes = [
@@ -41,9 +40,9 @@ const routes = [
         component: () => import('../views/Profile.vue'),
         meta: { title: '个人中心' }
       },
-      // 新增日记详情路由
+      //日记详情路由
       {
-        path: 'diary/:id', // 动态路由参数
+        path: 'diary/:id', 
         name: 'DiaryDetail',
         component: () => import('../views/DiaryDetail.vue'),
         meta: { title: '日记详情' }
@@ -72,6 +71,11 @@ const router = createRouter({
 
 // 全局前置守卫：检查登录状态
 router.beforeEach((to, from, next) => {
+  if (to.meta.title) {
+    document.title = `${to.meta.title} | Diary Space`; 
+  } else {
+    document.title = 'Diary Space';
+  }
   const token = localStorage.getItem('token');
   // 检查是否需要认证 (任何非 login/register 的路由)
   const requiresAuth = to.matched.some(record => record.path.startsWith('/app')); 
